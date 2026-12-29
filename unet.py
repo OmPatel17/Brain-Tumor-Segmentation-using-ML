@@ -71,12 +71,13 @@ def unet(input_size=(256, 256, 3)):
 
     """ Now UpConvolution / Decoder Leg will begin, so start with Conv2DTranspose
     The gray arrows (in the above image) indicate the skip connections that concatenate the encoder feature map with the decoder, which helps the backward flow of gradients for improved training. """
+    # Skips carry each encoder block's normalized, activated output (bnN), not the raw convN.
     up6 = concatenate(
         [
             Conv2DTranspose(512, kernel_size=(2, 2), strides=(2, 2), padding="same")(
                 bn5
             ),
-            conv4,
+            bn4,
         ],
         axis=3,
     )
@@ -92,7 +93,7 @@ def unet(input_size=(256, 256, 3)):
             Conv2DTranspose(256, kernel_size=(2, 2), strides=(2, 2), padding="same")(
                 bn6
             ),
-            conv3,
+            bn3,
         ],
         axis=3,
     )
@@ -107,7 +108,7 @@ def unet(input_size=(256, 256, 3)):
             Conv2DTranspose(128, kernel_size=(2, 2), strides=(2, 2), padding="same")(
                 bn7
             ),
-            conv2,
+            bn2,
         ],
         axis=3,
     )
@@ -122,7 +123,7 @@ def unet(input_size=(256, 256, 3)):
             Conv2DTranspose(64, kernel_size=(2, 2), strides=(2, 2), padding="same")(
                 bn8
             ),
-            conv1,
+            bn1,
         ],
         axis=3,
     )

@@ -38,8 +38,8 @@ def plot_from_img_path(rows, columns, list_img_path, list_mask_path):
     fig = plt.figure(figsize=(12, 12))
     for i in range(1, rows * columns + 1):
         fig.add_subplot(rows, columns, i)
-        img_path = list_img_path[i]
-        mask_path = list_mask_path[i]
+        img_path = list_img_path[i - 1]
+        mask_path = list_mask_path[i - 1]
         image = cv2.imread(img_path)
         image = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
         mask = cv2.imread(mask_path)
@@ -48,7 +48,7 @@ def plot_from_img_path(rows, columns, list_img_path, list_mask_path):
     plt.show()
 
 
-def dice_coefficients(y_true, y_pred, smooth=100):
+def dice_coefficients(y_true, y_pred, smooth=1):
     """
     Computes the Dice similarity coefficient between the true and predicted values.
 
@@ -68,7 +68,8 @@ def dice_coefficients(y_true, y_pred, smooth=100):
         The predicted values. Typically a binary mask.
 
     smooth : float, optional
-        A smoothing factor to prevent division by zero. Default is 100.
+        A smoothing factor to prevent division by zero. Default is 1. Larger values
+        inflate the score on slices with small or empty tumor masks.
 
     Returns:
     --------
@@ -89,14 +90,13 @@ def dice_coefficients(y_true, y_pred, smooth=100):
     return (2 * intersection + smooth) / (union + smooth)
 
 
-def dice_coefficients_loss(y_true, y_pred, smooth=100):
+def dice_coefficients_loss(y_true, y_pred, smooth=1):
     """
     The Dice loss function for image segmentation models.
 
-    The Dice loss is a measure of the overlap between the prediction (y_pred)
-    and the ground truth (y_true). It ranges from 0 to 1, where a Dice loss
-    of 1 indicates perfect overlap (i.e., a perfect segmentation), while a Dice
-    loss of 0 indicates no overlap.
+    The Dice loss is 1 minus the Dice coefficient. It ranges from 0 to 1, where a
+    Dice loss of 0 indicates perfect overlap (i.e., a perfect segmentation), while
+    a Dice loss of 1 indicates no overlap.
 
     The 'smooth' parameter is a small constant added to the numerator and
     denominator of the Dice coefficient to avoid division by zero errors
@@ -105,21 +105,42 @@ def dice_coefficients_loss(y_true, y_pred, smooth=100):
     Parameters:
     y_true (tf.Tensor): Ground truth. Tensor of the same shape as y_pred.
     y_pred (tf.Tensor): Model prediction. Tensor output from the model.
-    smooth (float, optional): A smoothing constant to avoid division by zero errors. Default is 100.
+    smooth (float, optional): A smoothing constant to avoid division by zero errors. Default is 1.
 
     Returns:
     float: The computed Dice loss.
 
-    Why the negative sign here i.e. -dice_coefficients
+    Why 1 - dice_coefficients
 
-    most optimization algorithms are designed to minimize a function rather than maximize it. Therefore, to convert the maximization problem to a minimization problem, we take the negative of the Dice coefficient. As a result, when the Dice coefficient is high (which is good), the loss is low, and when the Dice coefficient is low (which is bad), the loss is high. This allows the model to use standard optimization techniques to find the best parameters.
+    Optimizers minimize a function rather than maximize it. Subtracting the Dice coefficient from 1 turns
+    "maximize overlap" into "minimize loss": a high Dice coefficient (good) gives a loss near 0, and a low
+    Dice coefficient (bad) gives a loss near 1.
 
     """
 
-    return -dice_coefficients(y_true, y_pred, smooth)
+    return 1 - dice_coefficients(y_true, y_pred, smooth)
 
 
-def iou(y_true, y_pred, smooth=100):
+def compute_dice(true_mask, predicted_mask):
+    """
+    Returns the standard Dice score 2|A∩B| / (|A| + |B|) of two binary numpy masks of the same shape.
+
+    Works on one slice or on a whole patient's stack of slices. Any nonzero value counts as tumor, so
+    threshold predicted probabilities first. Unlike dice_coefficients there is no smoothing constant,
+    which would push the score towards 1 on small or empty masks.
+
+    When neither mask has any tumor, Dice is 0/0 and this returns NaN rather than a perfect 1.0, so
+    tumor-free slices cannot inflate an average.
+    """
+    true_mask = np.asarray(true_mask, dtype=bool)
+    predicted_mask = np.asarray(predicted_mask, dtype=bool)
+    total = true_mask.sum() + predicted_mask.sum()
+    if total == 0:
+        return float("nan")
+    return float(2 * np.logical_and(true_mask, predicted_mask).sum() / total)
+
+
+def iou(y_true, y_pred, smooth=1):
     """
     Calculates the Intersection over Union (IoU) between the true and predicted values.
 
@@ -139,7 +160,7 @@ def iou(y_true, y_pred, smooth=100):
         The predicted values. Typically a binary mask.
 
     smooth : float, optional
-        A smoothing factor to prevent division by zero. Default is 100.
+        A smoothing factor to prevent division by zero. Default is 1.
 
     Returns:
     --------
@@ -193,7 +214,7 @@ def jaccard_distance(y_true, y_pred):
 
     y_true_flatten = K.flatten(y_true)
     y_pred_flatten = K.flatten(y_pred)
-    return -iou(y_true_flatten, y_pred_flatten)
+    return 1 - iou(y_true_flatten, y_pred_flatten)
 
 """ Why flatten in jaccard_distance
 
