@@ -5,6 +5,7 @@ train.py and the notebook both import from here, so they always use the same pat
 import os
 from glob import glob
 
+import numpy as np
 import pandas as pd
 from sklearn.model_selection import GroupShuffleSplit
 from tensorflow.keras.preprocessing.image import ImageDataGenerator
@@ -53,7 +54,7 @@ def load_slices(dataset_dir=DATASET_DIR):
 
 
 def make_generator(data_frame, batch_size, augment=False, seed=1):
-    """Yields (images, masks) batches forever: images scaled to 0-1, masks set to 0 or 1.
+    """Yields (images, masks) batches forever: images rescaled by normalize_images, masks set to 0 or 1.
 
     Images and masks share one seed, so each mask gets exactly the same random augmentation as its image.
     """
@@ -80,6 +81,18 @@ def make_generator(data_frame, batch_size, augment=False, seed=1):
         yield _normalize(image_batch, mask_batch)
 
 
+def normalize_images(images):
+    """Rescales each channel of each image (0-255 pixel values) so that its brightest pixel becomes 1.
+
+    Works on one image (height, width, channels) or a batch (count, height, width, channels). Scans differ
+    a lot in brightness and in the balance between their three MRI sequences; with a fixed division by 255
+    the model missed every tumor on the darker scans.
+    """
+    images = np.asarray(images, dtype="float32")
+    brightest = images.max(axis=(-3, -2), keepdims=True)
+    return images / np.maximum(brightest, 1)
+
+
 def _split_by_patient(slices, test_size, seed):
     splitter = GroupShuffleSplit(n_splits=1, test_size=test_size, random_state=seed)
     keep_idx, held_out_idx = next(splitter.split(slices, groups=slices["patient"]))
@@ -88,4 +101,4 @@ def _split_by_patient(slices, test_size, seed):
 
 def _normalize(images, masks):
     # Augmentation interpolates mask edges, so threshold them back to tumor (1) or background (0).
-    return images / 255, (masks / 255 > 0.5).astype("float32")
+    return normalize_images(images), (masks / 255 > 0.5).astype("float32")
