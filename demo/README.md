@@ -12,7 +12,7 @@ short_description: Outlines low-grade glioma tumors on brain MRI slices
 
 # Brain MRI Tumor Segmentation demo
 
-Pick one of four test patients, or upload one slice from the [LGG MRI Segmentation dataset](https://www.kaggle.com/datasets/mateuszbuda/lgg-mri-segmentation) (the dataset's `.tif` files work, as do `.png` and `.jpg`), and a U-Net outlines the tumor it finds in red. Drag the line on the result to compare the plain slice with the outlined one. Code, training details and results: [github.com/OmPatel17/Brain-MRI-Code](https://github.com/OmPatel17/Brain-MRI-Code).
+Pick one of four test patients, or upload one slice from the [LGG MRI Segmentation dataset](https://www.kaggle.com/datasets/mateuszbuda/lgg-mri-segmentation) (the dataset's `.tif` files work, as do `.png` and `.jpg`), and a U-Net outlines the tumor it finds in red. Drag the line on the result to compare the plain slice with the outlined one. Code, training details and results: [github.com/OmPatel17/Brain-Tumor-Segmentation-using-ML](https://github.com/OmPatel17/Brain-Tumor-Segmentation-using-ML).
 
 The four slices in `examples/` come from test patients, which the model never saw during training, saved as PNG from the dataset. The page opens on the large tumor with the model's result already showing.
 

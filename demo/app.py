@@ -18,8 +18,8 @@ sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from predict import load_slice, load_trained_model, predict_tumor  # noqa: E402
 from train import MODEL_PATH  # noqa: E402
 
-MODEL_URL = "https://github.com/OmPatel17/Brain-MRI-Code/releases/latest/download/unet.keras"
-RESULTS_URL = "https://github.com/OmPatel17/Brain-MRI-Code#results"
+MODEL_URL = "https://github.com/OmPatel17/Brain-Tumor-Segmentation-using-ML/releases/latest/download/unet.keras"
+RESULTS_URL = "https://github.com/OmPatel17/Brain-Tumor-Segmentation-using-ML#results"
 GITHUB_URL = "https://github.com/OmPatel17"
 LINKEDIN_URL = "https://www.linkedin.com/in/om-patel-28b4b4261"
 EXAMPLES_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "examples")

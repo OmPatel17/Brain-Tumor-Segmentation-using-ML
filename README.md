@@ -127,7 +127,7 @@ The training log averages Dice over batches of slices, so it runs higher than th
 
 ## Try it on one slice
 
-1. Download the trained model, [`unet.keras`](https://github.com/OmPatel17/Brain-MRI-Code/releases/latest/download/unet.keras) (about 370 MB, from the [Releases page](https://github.com/OmPatel17/Brain-MRI-Code/releases)), into this folder.
+1. Download the trained model, [`unet.keras`](https://github.com/OmPatel17/Brain-Tumor-Segmentation-using-ML/releases/latest/download/unet.keras) (about 370 MB, from the [Releases page](https://github.com/OmPatel17/Brain-Tumor-Segmentation-using-ML/releases)), into this folder.
 2. Set up Python as in [Setup](#setup) and get the [dataset](#dataset).
 3. From this folder, run:
 
@@ -151,7 +151,7 @@ By default, `data.py` looks for the dataset in a `Tumor_Dataset` folder next to 
 
 ```
 <parent folder>/
-  Brain-MRI-Code/              (this repo)
+  Brain-Tumor-Segmentation-using-ML/  (this repo)
   Tumor_Dataset/
     lgg-mri-segmentation/
       kaggle_3m/
@@ -204,13 +204,13 @@ A free Colab GPU trains the model in a few hours. Your own computer's CPU would 
 
    ```python
    # Get the code and unzip the dataset where data.py expects it
-   !git clone https://github.com/OmPatel17/Brain-MRI-Code.git /content/Brain-MRI-Code
+   !git clone https://github.com/OmPatel17/Brain-Tumor-Segmentation-using-ML.git /content/Brain-Tumor-Segmentation-using-ML
    !unzip -q /content/drive/MyDrive/lgg.zip -d /content/Tumor_Dataset
    ```
 
    ```python
    # Train, saving the best model straight to Drive so it survives a disconnect
-   %cd /content/Brain-MRI-Code
+   %cd /content/Brain-Tumor-Segmentation-using-ML
    !python -c "import train; train.MODEL_PATH = '/content/drive/MyDrive/unet.keras'; train.main()"
    ```
 
@@ -233,17 +233,17 @@ Kaggle's free GPUs work too, and Kaggle already hosts the dataset, so nothing ne
 ```python
 # Get the code, point data.py at Kaggle's copy of the dataset, and check the split (should print [2872, 727, 330])
 import glob, os
-!git clone https://github.com/OmPatel17/Brain-MRI-Code.git /tmp/Brain-MRI-Code
+!git clone https://github.com/OmPatel17/Brain-Tumor-Segmentation-using-ML.git /tmp/Brain-Tumor-Segmentation-using-ML
 kaggle_3m = sorted(glob.glob('/kaggle/input/**/kaggle_3m', recursive=True))[0]
 os.makedirs('/tmp/Tumor_Dataset/lgg-mri-segmentation', exist_ok=True)
 os.symlink(kaggle_3m, '/tmp/Tumor_Dataset/lgg-mri-segmentation/kaggle_3m')
-%cd /tmp/Brain-MRI-Code
+%cd /tmp/Brain-Tumor-Segmentation-using-ML
 !python -c "import data; print([len(part) for part in data.load_splits()])"
 ```
 
 ```python
 # Train on one GPU. Without the allocator setting, batch 32 ran out of GPU memory on Kaggle's T4.
-%cd /tmp/Brain-MRI-Code
+%cd /tmp/Brain-Tumor-Segmentation-using-ML
 !CUDA_VISIBLE_DEVICES=0 TF_GPU_ALLOCATOR=cuda_malloc_async python -c "import train; train.MODEL_PATH = '/kaggle/working/unet.keras'; train.main()"
 ```
 
