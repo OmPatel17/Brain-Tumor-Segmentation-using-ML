@@ -1,0 +1,55 @@
+/* Design tokens for the demo page. Light only, so the page looks the same for everyone, as the Gradio demo did.
+   No shadows, motion or layering: the design is flat and still. */
+:root {
+  --color-page: #FBFBFA;
+  --color-text: #111111;
+  --color-text-body: #444444;
+  --color-text-muted: #555555;
+  --color-rule: #E2E2DF;
+  --color-frame: #D4D4D0;
+  --color-button: #111111;
+  --color-button-hover: #444444;
+  --color-on-button: #FFFFFF;
+  --color-scan: #000000;
+  --color-divider: #FFFFFF;
+
+  --font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --text-sm: 14px;
+  --text-md: 15px;
+  --text-base: 16px;
+  --text-lead: 18px;
+  --text-display-phone: 32px;
+  --text-display: 44px;
+  --weight-regular: 400;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+  --leading-tight: 1.15;
+  --leading-heading: 1.25;
+  --leading-body: 1.4;
+  --leading-lead: 1.6;
+  --tracking-display: -0.02em;
+
+  --space-6: 6px;
+  --space-8: 8px;
+  --space-9: 9px;
+  --space-10: 10px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-20: 20px;
+  --space-24: 24px;
+  --space-28: 28px;
+  --space-32: 32px;
+  --space-40: 40px;
+  --space-48: 48px;
+  --space-64: 64px;
+
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --border-thin: 1px;
+  --border-thick: 2px;
+
+  --page-max-width: 1456px; /* 1360px of content plus 48px on each side */
+  --touch-target: 44px;
+  /* For reference only: CSS can't read custom properties inside @media, so style.css repeats the value. */
+  --breakpoint-phone: 640px;
+}

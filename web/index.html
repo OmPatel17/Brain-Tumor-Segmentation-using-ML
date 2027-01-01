@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="A U-Net trained to outline brain tumors in MRI scans. Pick a test patient or upload a slice; the model runs in your browser.">
+  <title>Brain tumor segmentation | Om Patel</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <div class="page">
+    <header class="site-header">
+      <a class="name" href="https://www.linkedin.com/in/om-patel-28b4b4261" target="_blank" rel="noopener">Om Patel</a>
+      <nav>
+        <a href="https://github.com/OmPatel17" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/OmPatel17/Brain-Tumor-Segmentation-using-ML#results" target="_blank" rel="noopener">Full results</a>
+        <a href="https://www.linkedin.com/in/om-patel-28b4b4261" target="_blank" rel="noopener">LinkedIn</a>
+      </nav>
+    </header>
+
+    <main class="main">
+      <section class="intro-column">
+        <div>
+          <h1>I trained a U-Net to find brain tumors in MRI scans.</h1>
+          <p class="intro">Pick a test patient or upload your own slice. Anything the model thinks is tumor gets outlined in red.
+          Drag the slider to see the original scan underneath.</p>
+        </div>
+
+        <div class="actions">
+          <button type="button" class="upload" id="upload">Upload a slice</button>
+          <input type="file" id="file" accept=".png,.jpg,.jpeg,.tif,.tiff" hidden>
+          <a class="code-link" href="https://github.com/OmPatel17" target="_blank" rel="noopener">Read the code on GitHub</a>
+        </div>
+
+        <div class="patients-section">
+          <h2>Test patients <span class="muted">(none of these were in training)</span></h2>
+          <div class="patients">
+            <button type="button" class="patient" data-name="TCGA_DU_6407_19860514_38" aria-pressed="false">
+              <canvas width="256" height="256" aria-hidden="true"></canvas><span>No tumor</span>
+            </button>
+            <button type="button" class="patient" data-name="TCGA_HT_7686_19950629_13" aria-pressed="false">
+              <canvas width="256" height="256" aria-hidden="true"></canvas><span>Large tumor</span>
+            </button>
+            <button type="button" class="patient" data-name="TCGA_DU_7306_19930512_22" aria-pressed="false">
+              <canvas width="256" height="256" aria-hidden="true"></canvas><span>Dark scan</span>
+            </button>
+            <button type="button" class="patient" data-name="TCGA_FG_6688_20020215_27" aria-pressed="false">
+              <canvas width="256" height="256" aria-hidden="true"></canvas><span>Dark scan 2</span>
+            </button>
+          </div>
+          <p class="note">My first model missed both dark scans. This version finds them.</p>
+        </div>
+
+        <div class="results-section">
+          <h2>How it did on 11 patients it never saw</h2>
+          <table class="results">
+            <thead><tr><th>Metric</th><th>Result</th></tr></thead>
+            <tbody>
+              <tr><td>Dice score</td><td>0.87</td></tr>
+              <tr><td>Patients where it missed the tumor</td><td>0 of 11</td></tr>
+              <tr><td>Patients used for training</td><td>79</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="viewer" aria-label="Prediction">
+        <div class="comparison" id="comparison">
+          <canvas id="plain" width="768" height="768" aria-hidden="true"></canvas>
+          <canvas id="outlined" width="768" height="768" role="img" aria-label="MRI slice with the predicted tumor outlined in red"></canvas>
+          <div class="divider" id="divider" role="slider" tabindex="0" aria-label="Divider between the original scan and the outlined scan"
+               aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><span class="line"></span></div>
+        </div>
+        <p class="caption" id="caption" aria-live="polite"></p>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <span>Student research project. Not for medical use.</span>
+      <span>Runs in your browser. Your scan never leaves your device.</span>
+    </footer>
+  </div>
+</body>
+</html>

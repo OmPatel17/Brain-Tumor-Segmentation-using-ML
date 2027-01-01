@@ -2,6 +2,8 @@
 
 A U-Net, built with TensorFlow/Keras, that finds low-grade glioma tumors on brain MRI slices. For each slice it predicts which pixels belong to the tumor. This is a high-school science research project (LISEF). The paper and poster are in `Research Paper and Poster/`.
 
+**Try it in your browser: [ompatel17.github.io/Brain-Tumor-Segmentation-using-ML](https://ompatel17.github.io/Brain-Tumor-Segmentation-using-ML/).** Pick a test patient or upload a slice. Nothing to install: the model runs on your own device.
+
 ![Three test slices, each shown plain, with the first model's prediction and with the new model's prediction](images/example-predictions.png)
 
 *Three slices from test patients that neither model saw in training. Cyan: the real tumor (the dataset's hand-drawn mask). Red: the model's prediction. The first model found nothing on the two darker scans. The new model, trained on rescaled images, finds all three. Each Dice score is for the slice shown.*
@@ -13,7 +15,7 @@ On the 11 held-out test patients, the model reaches a mean per-patient Dice scor
 - **Split by patient, not by slice.** Neighbouring slices of one patient look almost the same. Many notebooks for this dataset split by slice, which puts near-copies of the test slices into training and inflates the score. Here, no patient appears in more than one of the training, validation and test sets.
 - **A failure found, explained and fixed.** The first model missed 3 of the 11 test patients entirely. The cause turned out to be scan brightness, not missing MRI sequences. Rescaling each image fixed it, and the retrained model misses none.
 - **Scores that don't flatter.** Dice is reported per patient and per tumor slice. Tumor-free slices aren't counted as free wins, and pixel accuracy is shown next to the 98.9% that a model predicting "no tumor" everywhere already gets.
-- **Usable without training.** The trained model is attached to the GitHub Release. `predict.py` outlines the tumor on any slice with one command, and a small web demo does the same in the browser.
+- **Usable without training.** The trained model is attached to the GitHub Release. `predict.py` outlines the tumor on any slice with one command, and the [web demo](https://ompatel17.github.io/Brain-Tumor-Segmentation-using-ML/) runs the model right in the browser.
 
 ## Results
 
@@ -139,13 +141,21 @@ The training log averages Dice over batches of slices, so it runs higher than th
 
 ### Web demo
 
-`demo/app.py` is a small web app: upload a slice in the browser and see the predicted tumor outlined in red. [`demo/README.md`](demo/README.md) explains how to run it on your own computer and how to put it on Hugging Face Spaces.
+The [web demo](https://ompatel17.github.io/Brain-Tumor-Segmentation-using-ML/) shows four test patients and takes uploaded slices (`.tif`, `.png` or `.jpg`). The model runs in the visitor's browser: the page downloads it (62 MB) on the first upload, the scan never leaves the device, and a prediction takes a few seconds.
+
+- `web/` is the page: plain HTML, CSS and JavaScript, with [ONNX Runtime Web](https://onnxruntime.ai/) running the model. `web/tumor.js` repeats the image steps of `predict.py` and `demo/app.py`, so the page gives the same result as the Python code. Its tests run with `node --test`.
+- `export_web.py` converts `unet.keras` into `web/unet.onnx` and saves the four samples with their predicted tumors in `web/samples/`. The weights are stored at half precision, which halves the download; on the samples the predicted tumors stay the same, pixel for pixel. It needs `pip install tf2onnx==1.16.1`.
+- `unet.onnx` is attached to the v2.0 Release next to `unet.keras`. On every push that changes `web/`, `.github/workflows/pages.yml` copies it into the site and publishes `web/` to GitHub Pages.
+
+To try the page on your own computer, run `python export_web.py`, then `python -m http.server --directory web`, and open http://localhost:8000. After retraining, run `export_web.py` again and replace `unet.onnx` on the Release.
+
+`demo/app.py` is the same page built with Gradio, which runs the Python model on your own computer. [`demo/README.md`](demo/README.md) explains how to start it.
 
 ## Dataset
 
 The project uses the [LGG MRI Segmentation](https://www.kaggle.com/datasets/mateuszbuda/lgg-mri-segmentation) dataset from Kaggle: 3,929 MRI slices from 110 patients. Each patient has a folder of `.tif` slices, and each slice has a matching `_mask.tif` that marks the tumor.
 
-The dataset is by Mateusz Buda, from The Cancer Imaging Archive's TCGA lower-grade glioma collection, and is licensed [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). The MRI slices shown in this repo (the figure in `images/` and the demo's examples in `demo/examples/`) are taken from it and shared under the same license.
+The dataset is by Mateusz Buda, from The Cancer Imaging Archive's TCGA lower-grade glioma collection, and is licensed [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). The MRI slices shown in this repo (the figure in `images/`, and the demo's examples in `demo/examples/` and `web/samples/`) are taken from it and shared under the same license.
 
 By default, `data.py` looks for the dataset in a `Tumor_Dataset` folder next to this repo:
 
@@ -288,10 +298,13 @@ At about 370 MB, the trained model is too large for git, so it is attached to th
 | `utils.py` | Dice and IoU metrics, the Dice loss and a plotting helper. |
 | `train.py` | Training script. Writes `unet.keras`. |
 | `predict.py` | Outlines the predicted tumor on one MRI slice. The notebook uses its functions too. |
-| `demo/` | Web demo: upload a slice in the browser and see the predicted tumor. |
+| `web/` | The web demo on GitHub Pages. The model runs in the browser. |
+| `export_web.py` | Writes the web demo's model (`web/unet.onnx`) and samples (`web/samples/`). |
+| `tests/` | Tests for the web demo's image code (`node --test`). |
+| `demo/` | The same demo built with Gradio, for running on your own computer. |
 | `Brain_MRI_Code.ipynb` | Data exploration, test-set evaluation and prediction plots. Imports its code from the `.py` files. |
 | `requirements.txt` | Pinned Python packages. |
 | `images/` | The figure at the top of this README. |
 | `Research Paper and Poster/` | The research paper and poster (PDFs). |
 
-Model files (`*.keras` and `*.hdf5`, about 370 MB each) are not stored in git. The old `unet.hdf5` comes from an earlier version of the model and is no longer used.
+Model files are not stored in git: `*.keras` and `*.hdf5` (about 370 MB each) and `web/unet.onnx` (62 MB).

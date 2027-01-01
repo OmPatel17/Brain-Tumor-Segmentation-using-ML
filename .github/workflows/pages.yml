@@ -1,0 +1,39 @@
+# Publishes the browser demo in web/ to GitHub Pages:
+# https://ompatel17.github.io/Brain-Tumor-Segmentation-using-ML/
+# The model (web/unet.onnx, 62 MB) isn't in git; this copies it from the v2.0 Release on every publish.
+name: Publish web demo
+
+on:
+  push:
+    branches: [main]
+    paths: ["web/**", ".github/workflows/pages.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One publish at a time; a newer push waits instead of cancelling one that's halfway out.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Download the model from the v2.0 Release
+        run: >
+          curl --fail --location --output web/unet.onnx
+          https://github.com/OmPatel17/Brain-Tumor-Segmentation-using-ML/releases/download/v2.0/unet.onnx
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: web
+      - id: deployment
+        uses: actions/deploy-pages@v5
